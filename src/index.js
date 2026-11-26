@@ -4,8 +4,10 @@ import './index.css';
 // import App from './App';
 // import TodoListApp from "./01/TodoListApp";
 import reportWebVitals from './reportWebVitals';
+import DarkOrLight from "./14/DarkOrLight";
 // import SignUpDialog from "./13/ex3/SignUpDialog";
-import ProfileCard from "./13/ex4/ProfileCard";
+// import ProfileCard from "./13/ex4/ProfileCard";
+// import ThemeContext from "./14/ThemeContext";
 // import WelcomeDialog from "./13/ex2/WelcomeDialog";
 // import Dialog from "./13/ex2/Dialog";
 // import FancyBorder from "./13/ex1/FancyBorder";
@@ -42,7 +44,7 @@ const root = ReactDOM.createRoot(document.getElementById('root'));
 setInterval(()=> {
     root.render(
         <React.StrictMode>
-            <ProfileCard/>
+            <DarkOrLight/>
         </React.StrictMode>
     )}, 1000
 );
