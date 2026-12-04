@@ -3,4 +3,3 @@
 /coverage
 /.idea
 npm-debug.log*
-/.env.server.local

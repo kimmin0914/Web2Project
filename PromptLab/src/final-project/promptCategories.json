@@ -1,0 +1,7 @@
+[
+    { "id": "it", "label": "IT·개발" },
+    { "id": "daily", "label": "일상생활" },
+    { "id": "learning", "label": "학습·교육" },
+    { "id": "work", "label": "업무·문서" },
+    { "id": "other", "label": "기타" }
+]

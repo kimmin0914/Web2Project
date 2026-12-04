@@ -44,7 +44,7 @@ export function CopyPromptButton({ text, disabled = false, copiedMessage = '프�
 export function TokenCalculatorButton({ text, onOpenTokens, disabled = false }) {
     return (
         <button type="button" className="pl-button pl-secondary" onClick={() => onOpenTokens(text)} disabled={disabled}>
-            토큰 확인
+            토큰 수 보기
         </button>
     );
 }
@@ -75,12 +75,13 @@ export function WritingTips({ title, tips }) {
     );
 }
 
-export function PromptPreview({ title, text, emptyText, notes, children }) {
+export function PromptPreview({ title, tag, text, emptyText, notes, children }) {
     return (
         <Panel title={title}>
+            {tag && <p className="pl-prompt-tag">{tag}</p>}
             {text ? <pre className="pl-prompt-text">{text}</pre> : <p className="pl-preview-empty">{emptyText}</p>}
             {notes}
-            <div className="pl-prompt-actions">{children}</div>
+            {children && <div className="pl-prompt-actions">{children}</div>}
         </Panel>
     );
 }

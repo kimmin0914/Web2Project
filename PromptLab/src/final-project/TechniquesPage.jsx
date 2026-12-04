@@ -53,7 +53,10 @@ function TechniqueCard({ technique, examplesOpen, onOpenExample }) {
 
     return (
         <article className="pl-technique-card">
-            <h3 lang="en">{technique.title}</h3>
+            <div>
+                <h3>{technique.label}</h3>
+                <p className="pl-technique-term" lang="en">{technique.title}</p>
+            </div>
             <p>{technique.description}</p>
             <div className="pl-technique-example" id={techniqueExampleId(technique.id)} hidden={!examplesOpen}>
                 <h4>사용 예시</h4>
@@ -67,10 +70,10 @@ function TechniqueCard({ technique, examplesOpen, onOpenExample }) {
                 <button
                     type="button"
                     className="pl-button pl-secondary"
-                    aria-label={`이 예시로 시작 · ${technique.title}`}
+                    aria-label={`예시로 작성하기 (${technique.label})`}
                     onClick={() => onOpenExample(technique.example)}
                 >
-                    이 예시로 시작 <span aria-hidden="true">→</span>
+                    예시로 작성하기 <span aria-hidden="true">→</span>
                 </button>
                 <CopyPromptButton text={formatPrompt(technique.example)} />
             </div>
@@ -78,12 +81,12 @@ function TechniqueCard({ technique, examplesOpen, onOpenExample }) {
     );
 }
 
-function TechniquesPage({ onOpenExample, onOpenTerminal }) {
+function TechniquesPage({ onOpenBuilder, onOpenExample, onOpenTerminal }) {
     const [search, setSearch] = useState('');
     const [examplesOpen, setExamplesOpen] = useState(true);
     const query = search.trim().toLowerCase();
-    const matches = techniques.filter(({ title, description }) =>
-        title.toLowerCase().includes(query) || description.toLowerCase().includes(query)
+    const matches = techniques.filter(({ label, title, description }) =>
+        [label, title, description].some((text) => text.toLowerCase().includes(query))
     );
 
     return (
@@ -91,14 +94,17 @@ function TechniquesPage({ onOpenExample, onOpenTerminal }) {
             <ScrollProgress />
             <section className="pl-hero" onPointerMove={moveHeroLight}>
                 <div className="pl-hero-content">
-                    <h1>AI와 대화하는 과학적 기법들</h1>
-                    <p>예시로 기법을 익히고, 원하는 답을 얻는 프롬프트를 직접 써보세요.</p>
+                    <h1>AI에게 원하는 답을 얻는 법</h1>
+                    <p>프롬프트는 AI에게 보내는 질문이나 지시문이에요. 아래 예시를 참고해 직접 쓰거나 이미 쓴 문장을 검토해 보세요.</p>
                     <div className="pl-hero-actions">
-                        <button type="button" className="pl-button pl-primary" onClick={onOpenTerminal}>
-                            프롬프트 검토하기
+                        <button type="button" className="pl-button pl-primary" onClick={onOpenBuilder}>
+                            내 프롬프트 만들기
+                        </button>
+                        <button type="button" className="pl-button pl-secondary" onClick={onOpenTerminal}>
+                            이미 쓴 문장 검토하기
                         </button>
                         <a className="pl-button pl-secondary" href="https://www.promptingguide.ai/kr" target="_blank" rel="noreferrer">
-                            공식 문서 보기 <span aria-hidden="true">↗</span>
+                            작성 가이드 <span aria-hidden="true">↗</span>
                         </a>
                     </div>
                 </div>
@@ -107,7 +113,8 @@ function TechniquesPage({ onOpenExample, onOpenTerminal }) {
             <section className="pl-library" id="technique-library">
                 <div className="pl-library-header">
                     <div>
-                        <h2>기법 모아보기</h2>
+                        <h2>작성 기법과 예시</h2>
+                        <p className="pl-note">예시를 작성 화면에 넣고 내 상황에 맞게 바꿔 보세요.</p>
                         <p className="pl-count" role="status">기법 {matches.length}개</p>
                     </div>
                     <div className="pl-library-controls">
@@ -116,7 +123,7 @@ function TechniquesPage({ onOpenExample, onOpenTerminal }) {
                             <input
                                 id="technique-search"
                                 type="search"
-                                placeholder="예시 · Few-Shot, 역할, JSON"
+                                placeholder="예: 역할, 답변 형식, Few-Shot"
                                 value={search}
                                 onChange={(event) => setSearch(event.target.value)}
                             />

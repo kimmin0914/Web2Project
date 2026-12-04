@@ -7,6 +7,11 @@ const accents = [
     { id: 'magenta', label: '마젠타' },
 ];
 
+export function ThemeAccentLabel({ accent }) {
+    const current = accents.find(({ id }) => id === accent);
+    return <span className="pl-accent-label">{current?.label}</span>;
+}
+
 export function ThemeSettings({ theme, accent, onThemeChange, onAccentChange }) {
     return (
         <div className="pl-theme-options">
@@ -62,15 +67,15 @@ export function AccountDemo() {
                     </>
                 ) : (
                     <>
-                        <button type="button" className="pl-header-button" onClick={() => openAccount('login')}>로그인</button>
-                        <button type="button" className="pl-header-button" onClick={() => openAccount('signup')}>회원가입</button>
+                        <button type="button" className="pl-header-button" onClick={() => openAccount('login')}>로그인 체험</button>
+                        <button type="button" className="pl-header-button" onClick={() => openAccount('signup')}>회원가입 체험</button>
                     </>
                 )}
             </div>
 
             <dialog className="pl-account-dialog" ref={dialog} onClose={resetForm} aria-labelledby="demo-account-title">
-                <h2 id="demo-account-title">연구원 계정 데모</h2>
-                <p className="pl-note">과제용 화면입니다. 연습용 이메일과 비밀번호를 사용해 주세요.</p>
+                <h2 id="demo-account-title">로그인과 회원가입 체험</h2>
+                <p className="pl-note">계정 입력 화면을 체험할 수 있어요. 예시 이메일과 임의의 비밀번호를 사용해 주세요.</p>
                 <div className="pl-account-tabs">
                     <button
                         type="button"

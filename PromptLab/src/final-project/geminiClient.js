@@ -1,3 +1,5 @@
+import promptCategories from './promptCategories.json';
+
 async function requestGemini(path, input, signal) {
     let response;
     try {
@@ -43,4 +45,12 @@ export async function requestDuelAnswer(question, model, signal) {
     }
 
     return data;
+}
+
+export async function requestPromptCategory(task, signal) {
+    const data = await requestGemini('/api/classify', { task }, signal);
+    if (!promptCategories.some(({ id }) => id === data?.category)) {
+        throw new Error('AI 분류 결과를 확인할 수 없어요. 다시 시도하거나 분야를 직접 골라 주세요.');
+    }
+    return data.category;
 }

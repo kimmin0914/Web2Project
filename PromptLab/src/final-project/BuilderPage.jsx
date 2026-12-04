@@ -1,45 +1,29 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { CopyPromptButton, Panel, PromptPreview, TokenCalculatorButton } from './shared';
 import formatPrompt from './formatPrompt';
 import { GeminiAction, GeminiResult } from './GeminiComposer';
 
 const draftFields = [
-    { key: 'role', label: '역할', tip: '어떤 관점에서 설명하면 좋을까요? 예를 들어 박물관 해설사로 지정해 보세요.' },
-    { key: 'task', label: '수행할 작업', tip: '무엇을 누구에게 설명할지 적어 보세요. 대상과 상황을 넣으면 요청이 더 구체적이에요.' },
-    { key: 'format', label: '출력 형식', tip: '표, 목록, 세 문장처럼 답변의 구조나 분량을 정해 보세요.' },
+    { key: 'task', label: '하고 싶은 일', tip: '무엇을 누구에게 설명할지 적어 보세요. 대상과 상황을 넣으면 요청이 더 구체적이에요.' },
+    { key: 'role', label: 'AI의 역할', tip: '어떤 관점에서 설명하면 좋을까요? 예를 들어 박물관 해설사로 지정해 보세요.' },
+    { key: 'format', label: '답변 형식', tip: '표, 목록, 세 문장처럼 답변의 구조나 분량을 정해 보세요.' },
 ];
 
-function BuilderForm({ draft, onDraftChange, onSubmit, children }) {
+function BuilderForm({ draft, taskInputRef, onDraftChange, onSubmit, children }) {
     function handleChange(event) {
         onDraftChange(event.target.name, event.target.value);
     }
 
     return (
-        <Panel title="프롬프트 입력">
+        <Panel title="요청 내용 입력">
             <form id="prompt-builder" className="pl-form" onSubmit={onSubmit}>
                 <div className="pl-field">
-                    <label htmlFor="prompt-role">역할</label>
-                    <input
-                        id="prompt-role"
-                        name="role"
-                        placeholder="예시 · 박물관 해설사"
-                        required
-                        value={draft.role}
-                        onChange={handleChange}
-                        list="prompt-role-examples"
-                    />
-                    <datalist id="prompt-role-examples">
-                        <option value="10년 경력의 시니어 풀스택 개발자" />
-                        <option value="성장 지향적인 그로스 마케팅 전문가" />
-                        <option value="사용자 친화적인 UX 전문 테크 라이터" />
-                    </datalist>
-                </div>
-                <div className="pl-field">
-                    <label htmlFor="prompt-task">수행할 작업</label>
+                    <label htmlFor="prompt-task">하고 싶은 일</label>
                     <textarea
                         id="prompt-task"
                         name="task"
-                        placeholder="예시 · 초등학생에게 첨성대가 무엇인지 설명해 주세요."
+                        ref={taskInputRef}
+                        placeholder="예: 초등학생에게 첨성대를 쉽게 설명해 주세요."
                         rows={4}
                         required
                         value={draft.task}
@@ -47,20 +31,38 @@ function BuilderForm({ draft, onDraftChange, onSubmit, children }) {
                     />
                 </div>
                 <div className="pl-field">
-                    <label htmlFor="prompt-format">출력 형식</label>
+                    <label htmlFor="prompt-role">AI의 역할</label>
+                    <input
+                        id="prompt-role"
+                        name="role"
+                        placeholder="예: 박물관 해설사"
+                        required
+                        value={draft.role}
+                        onChange={handleChange}
+                        list="prompt-role-examples"
+                    />
+                    <datalist id="prompt-role-examples">
+                        <option value="박물관 해설사" />
+                        <option value="프로그래밍 선생님" />
+                        <option value="글쓰기 코치" />
+                    </datalist>
+                </div>
+                <div className="pl-field">
+                    <label htmlFor="prompt-format">답변 형식</label>
                     <input
                         id="prompt-format"
                         name="format"
-                        placeholder="예시 · 핵심 내용을 세 문장으로 정리"
+                        placeholder="예: 짧은 문장 세 개"
                         required
                         value={draft.format}
                         onChange={handleChange}
                         list="prompt-format-examples"
                     />
                     <datalist id="prompt-format-examples">
-                        <option value="JSON 형식 데이터 구조" />
+                        <option value="짧은 문장 세 개" />
+                        <option value="번호가 있는 목록" />
                         <option value="Markdown 표" />
-                        <option value="가독성 높은 목록" />
+                        <option value="JSON 형식 데이터 구조" />
                     </datalist>
                 </div>
                 {children}
@@ -73,9 +75,9 @@ function BuilderResult({ text, missingFields, onOpenTokens }) {
     const canSave = missingFields.length === 0;
 
     return (
-        <PromptPreview title="미리보기" text={text} emptyText="입력한 내용이 여기에 바로 표시돼요.">
+        <PromptPreview title="프롬프트 미리보기" text={text} emptyText="하고 싶은 일을 적으면 AI에게 보낼 문장을 여기서 확인할 수 있어요.">
             <p className="pl-preview-status" role="status">
-                {canSave ? '' : `저장하려면 다음 항목을 채워 주세요. ${missingFields.map(({ label }) => label).join(', ')}`}
+                {canSave ? '' : `저장하려면 ${missingFields.map(({ label }) => label).join(', ')} 항목을 채워 주세요.`}
             </p>
             <CopyPromptButton key={text} text={text} disabled={!canSave} />
             <TokenCalculatorButton text={text} onOpenTokens={onOpenTokens} disabled={!canSave} />
@@ -92,19 +94,35 @@ function BuilderResult({ text, missingFields, onOpenTokens }) {
 }
 
 function BuilderPage({ draft, gemini, onDraftChange, onApplyDraft, onSave, onOpenTokens }) {
+    const taskInput = useRef(null);
+    const comparison = useRef(null);
     const trimmedDraft = { role: draft.role.trim(), task: draft.task.trim(), format: draft.format.trim() };
     const missingFields = draftFields.filter(({ key }) => !trimmedDraft[key]);
     const promptText = missingFields.length < draftFields.length ? formatPrompt(trimmedDraft) : '';
     const { request, generate, reset } = gemini;
+    const suggestion = request.status === 'ready' ? request.suggestion : null;
+    const changedFields = suggestion
+        ? draftFields.filter(({ key }) => trimmedDraft[key] !== suggestion.draft[key]).map(({ label }) => label)
+        : [];
 
     function handleDraftChange(field, value) {
         if (request.status !== 'idle') reset();
         onDraftChange(field, value);
     }
 
+    function returnToDraft() {
+        reset();
+        taskInput.current?.focus();
+    }
+
     function applySuggestion(nextDraft) {
         onApplyDraft(nextDraft);
-        reset();
+        returnToDraft();
+    }
+
+    function showComparison() {
+        comparison.current?.scrollIntoView({ block: 'start' });
+        comparison.current?.focus({ preventScroll: true });
     }
 
     function handleSubmit(event) {
@@ -117,11 +135,12 @@ function BuilderPage({ draft, gemini, onDraftChange, onApplyDraft, onSave, onOpe
     return (
         <>
             <div className="pl-page-heading">
-                <h1>프롬프트 빌더</h1>
-                <p>하고 싶은 일을 적고, 미리보기에서 프롬프트를 확인하세요.</p>
+                <h1>프롬프트 만들기</h1>
+                <p>세 항목을 직접 채우거나 하고 싶은 일만 적고 Gemini의 추천을 받아 보세요.</p>
+                <p>저장하면 ‘하고 싶은 일’만 Gemini에 보내 분야를 자동으로 분류해요. 보관함에서 분야를 바꿀 수 있어요.</p>
             </div>
-            <div className="pl-workspace-grid pl-builder-workspace">
-                <BuilderForm draft={draft} onDraftChange={handleDraftChange} onSubmit={handleSubmit}>
+            <div className="pl-workspace-grid pl-builder-workspace" data-comparing={suggestion ? true : undefined}>
+                <BuilderForm draft={draft} taskInputRef={taskInput} onDraftChange={handleDraftChange} onSubmit={handleSubmit}>
                     <details className="pl-builder-checklist">
                         <summary>작성 도움말</summary>
                         <dl>
@@ -130,16 +149,24 @@ function BuilderPage({ draft, gemini, onDraftChange, onApplyDraft, onSave, onOpe
                             ))}
                         </dl>
                     </details>
-                    <GeminiAction request={request} canGenerate={Boolean(trimmedDraft.task)} onGenerate={() => generate(draft)} />
+                    <GeminiAction
+                        request={request}
+                        canGenerate={Boolean(trimmedDraft.task)}
+                        onGenerate={() => generate(draft)}
+                        onShowComparison={showComparison}
+                    />
                 </BuilderForm>
                 <div className="pl-builder-result">
-                    {request.status === 'ready' ? (
+                    {suggestion ? (
                         <GeminiResult
-                            suggestion={request.suggestion}
+                            comparisonRef={comparison}
+                            originalText={promptText}
+                            suggestion={suggestion}
+                            changedFields={changedFields}
                             onApplyDraft={applySuggestion}
                             onSave={onSave}
                             onOpenTokens={onOpenTokens}
-                            onDismiss={reset}
+                            onDismiss={returnToDraft}
                         />
                     ) : (
                         <BuilderResult text={promptText} missingFields={missingFields} onOpenTokens={onOpenTokens} />

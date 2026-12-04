@@ -35,46 +35,59 @@ export function useGeminiSuggestion() {
     return { request, generate, reset };
 }
 
-export function GeminiAction({ request, canGenerate, onGenerate }) {
+export function GeminiAction({ request, canGenerate, onGenerate, onShowComparison }) {
     const loading = request.status === 'loading';
 
     return (
         <div className="pl-builder-ai">
-            <p>작업만 입력해도 Gemini가 역할과 출력 형식을 제안합니다.</p>
+            <p>Gemini가 요청 문장을 다듬고 AI의 역할과 답변 형식을 제안해요.</p>
             <button
                 type="button"
                 className="pl-button pl-secondary"
                 disabled={loading || !canGenerate}
                 onClick={onGenerate}
             >
-                {loading ? '작성 중…' : 'Gemini로 작성하기'}
+                {loading ? '추천 문장 만드는 중…' : 'Gemini로 문장 다듬기'}
             </button>
             <p className="pl-gemini-message" role="status">
                 {request.status === 'error' && request.message}
-                {request.status === 'ready' && '미리보기에 Gemini 작성안이 표시됐어요.'}
+                {request.status === 'ready' && '비교 결과가 준비됐어요.'}
             </p>
+            {request.status === 'ready' && (
+                <button type="button" className="pl-button pl-secondary" onClick={onShowComparison}>
+                    비교 결과 보기
+                </button>
+            )}
         </div>
     );
 }
 
-export function GeminiResult({ suggestion, onApplyDraft, onSave, onDismiss, onOpenTokens }) {
+export function GeminiResult({ comparisonRef, originalText, suggestion, changedFields, onApplyDraft, onSave, onDismiss, onOpenTokens }) {
     const text = formatPrompt(suggestion.draft);
 
     return (
-        <PromptPreview
-            title="Gemini 작성 결과"
-            text={text}
-            notes={<WritingTips title="어떤 점을 구체화했나요?" tips={suggestion.tips} />}
-        >
-            <button type="button" className="pl-text-action" onClick={onDismiss}>직접 작성 보기</button>
-            <CopyPromptButton text={text} />
-            <TokenCalculatorButton text={text} onOpenTokens={onOpenTokens} />
-            <button type="button" className="pl-button pl-secondary" onClick={() => onApplyDraft(suggestion.draft)}>
-                빌더에 적용
-            </button>
-            <button type="button" className="pl-button pl-primary" onClick={() => onSave(suggestion.draft)}>
-                작성안 저장
-            </button>
-        </PromptPreview>
+        <section className="pl-prompt-comparison" ref={comparisonRef} tabIndex={-1} aria-label="내 초안과 Gemini 추천 문장 비교">
+            <p className="pl-comparison-summary">
+                {changedFields.length ? (
+                    <><strong>바뀐 항목</strong> {changedFields.join(', ')}</>
+                ) : '초안과 Gemini 작성안의 내용이 같아요.'}
+            </p>
+            <PromptPreview title="내 초안" text={originalText} />
+            <PromptPreview
+                title="Gemini 추천 문장"
+                text={text}
+                notes={<WritingTips title="어떤 점을 구체화했나요?" tips={suggestion.tips} />}
+            >
+                <button type="button" className="pl-text-action" onClick={onDismiss}>내 초안 계속 쓰기</button>
+                <CopyPromptButton text={text} />
+                <TokenCalculatorButton text={text} onOpenTokens={onOpenTokens} />
+                <button type="button" className="pl-button pl-secondary" onClick={() => onApplyDraft(suggestion.draft)}>
+                    입력칸에 적용
+                </button>
+                <button type="button" className="pl-button pl-primary" onClick={() => onSave(suggestion.draft)}>
+                    추천 문장 저장
+                </button>
+            </PromptPreview>
+        </section>
     );
 }

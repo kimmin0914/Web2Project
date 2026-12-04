@@ -41,7 +41,7 @@ function TypingText({ text, speed }) {
     );
 }
 
-function SimulationForm({ label, id, value, onChange, onSubmit, placeholder, action, disabled = false }) {
+function SimulationForm({ label, id, value, onChange, onSubmit, placeholder, action, disabled = false, children }) {
     const canSubmit = !disabled && Boolean(value.trim());
     const shortcutId = id + '-shortcut';
 
@@ -67,6 +67,7 @@ function SimulationForm({ label, id, value, onChange, onSubmit, placeholder, act
                     aria-describedby={shortcutId}
                 />
             </div>
+            {children}
             <div className="pl-form-actions">
                 <button type="submit" className="pl-button pl-primary" disabled={!canSubmit}>{action}</button>
             </div>
@@ -87,7 +88,7 @@ function TerminalReview({ suggestion, onUseDraft }) {
             >
                 <CopyPromptButton text={text} />
                 <button type="button" className="pl-button pl-primary" onClick={() => onUseDraft(suggestion.draft)}>
-                    이 개선안으로 빌더 열기
+                    개선안을 작성 화면에 넣기
                 </button>
             </PromptPreview>
         </div>
@@ -145,25 +146,26 @@ export function TerminalPage({ onUseDraft }) {
     return (
         <>
             <div className="pl-page-heading">
-                <h1>가상 터미널</h1>
-                <p>짧은 프롬프트를 보내면 Gemini가 보완할 점과 개선 문장을 제안합니다.</p>
+                <h1>프롬프트 검토</h1>
+                <p>AI에게 보내려는 문장을 적어 보세요. Gemini가 어떤 정보를 더하면 좋을지 알려 주고 나아진 문장을 제안해요.</p>
             </div>
             <div className="pl-terminal-window">
                 <div className="pl-terminal-bar">
                     <span className="pl-terminal-dots" aria-hidden="true"><i /><i /><i /></span>
-                    <h2>prompt-lab ~ prompt-review</h2>
+                    <h2>프롬프트 검토창</h2>
                 </div>
                 <div className="pl-terminal-content">
                     <SimulationForm
-                        label="검토할 프롬프트"
+                        label="검토할 문장"
                         id="terminal-command"
                         value={command}
                         onChange={setCommand}
                         onSubmit={sendCommand}
-                        placeholder="예시 · C언어 공부를 도와줘"
+                        placeholder="예: C언어 공부를 도와줘"
                         action={reviewing ? '검토 중…' : '검토하기'}
                         disabled={reviewing}
                     />
+                    <p className="pl-note">‘예시’를 입력하고 검토하기를 누르면 작성 예시를 볼 수 있어요.</p>
                     {history.length > 0 && (
                         <ol className="pl-terminal-history" aria-label="검토 기록">
                             {history.map((entry) => (
@@ -194,7 +196,7 @@ const duelExamples = [
 function DuelAnswer({ name, answer, started, onRetry }) {
     return (
         <Panel title={name}>
-            {!started && <p className="pl-preview-empty">대결을 시작하면 여기에 답변이 표시돼요.</p>}
+            {!started && <p className="pl-preview-empty">질문을 보내면 여기에 답변이 표시돼요.</p>}
             {started && !answer && <p className="pl-preview-empty" role="status">{name} 답변을 기다리는 중…</p>}
             {answer?.error && <p className="pl-preview-empty" role="alert">{answer.error}</p>}
             {answer?.retryable && (
@@ -265,34 +267,37 @@ export function DuelPage() {
     return (
         <>
             <div className="pl-page-heading">
-                <h1>모델 듀얼</h1>
-                <p>같은 질문이나 프롬프트를 두 Gemini 모델에 보내 답변을 나란히 비교해 보세요.</p>
+                <h1>AI 답변 비교</h1>
+                <p>같은 질문을 두 Gemini 모델에 보내고 어떤 답변이 내 요청에 더 잘 맞는지 비교해 보세요.</p>
             </div>
             <div className="pl-duel-window">
                 <div className="pl-duel-controls">
                     <SimulationForm
-                        label="비교할 질문 또는 프롬프트"
+                        label="두 모델에 보낼 질문"
                         id="duel-prompt"
                         value={prompt}
                         onChange={setPrompt}
                         onSubmit={startDuel}
-                        placeholder="예시 · React의 장단점을 알려 줘"
-                        action={comparing ? '비교 중…' : '대결 시작'}
+                        placeholder="예: React의 장단점을 알려 줘"
+                        action={comparing ? '답변 기다리는 중…' : '두 모델에 질문 보내기'}
                         disabled={comparing}
-                    />
-                    <div className="pl-card-actions pl-duel-examples" aria-label="예시 질문" role="group">
-                        {duelExamples.map(({ label, question }) => (
-                            <button
-                                key={label}
-                                type="button"
-                                className="pl-button pl-secondary"
-                                onClick={() => setPrompt(question)}
-                            >
-                                {label}
-                            </button>
-                        ))}
-                    </div>
-                    <p className="pl-duel-notice">대결을 시작하면 Gemini 요청이 모델별로 한 건씩 전송돼요.</p>
+                    >
+                        <div>
+                            <p className="pl-note pl-duel-example-label" id="duel-examples">예시를 누르면 질문 칸이 채워져요.</p>
+                            <div className="pl-card-actions pl-duel-examples" aria-labelledby="duel-examples" role="group">
+                                {duelExamples.map(({ label, question }) => (
+                                    <button
+                                        key={label}
+                                        type="button"
+                                        className="pl-button pl-secondary"
+                                        onClick={() => setPrompt(question)}
+                                    >
+                                        {label}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    </SimulationForm>
                 </div>
                 {round && (
                     <div className="pl-duel-question">

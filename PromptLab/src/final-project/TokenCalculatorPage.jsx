@@ -32,7 +32,7 @@ function TokenCalculatorPage({ text, onTextChange }) {
         <>
             <div className="pl-page-heading">
                 <h1>토큰 계산기</h1>
-                <p>프롬프트를 붙여넣고 예상 입력 토큰 수와 비용을 확인해 보세요.</p>
+                <p>토큰은 AI가 글을 나누어 읽는 단위예요. 문장을 넣어 예상 토큰 수와 입력 비용을 살펴보세요.</p>
             </div>
 
             <div className="pl-workspace-grid">
@@ -43,19 +43,19 @@ function TokenCalculatorPage({ text, onTextChange }) {
                             <textarea
                                 id="token-text"
                                 rows={8}
-                                placeholder="프롬프트를 붙여넣거나 빌더에서 토큰 확인을 눌러 보세요."
+                                placeholder="사용할 문장을 입력하거나 붙여넣으세요."
                                 value={text}
                                 onChange={(event) => onTextChange(event.target.value)}
                             />
                         </div>
                         <div className="pl-field">
-                            <label htmlFor="token-rate">입력 토큰 100만 개당 요금 (USD)</label>
+                            <label htmlFor="token-rate">입력 토큰 100만 개당 요금 (달러, 선택)</label>
                             <input
                                 id="token-rate"
                                 type="number"
                                 min="0"
                                 step="any"
-                                placeholder="사용할 모델의 단가"
+                                placeholder="예: 3.00"
                                 value={rateText}
                                 onChange={(event) => setRateText(event.target.value)}
                             />
@@ -63,7 +63,7 @@ function TokenCalculatorPage({ text, onTextChange }) {
                         </div>
                     </div>
                 </Panel>
-                <Panel title="실시간 추정">
+                <Panel title="토큰 수와 예상 비용">
                     <dl className="pl-token-stats">
                         <div><dt>공백 포함 글자</dt><dd>{characters.toLocaleString('ko-KR')}자</dd></div>
                         <div><dt>단어</dt><dd>{words.toLocaleString('ko-KR')}개</dd></div>
@@ -73,14 +73,14 @@ function TokenCalculatorPage({ text, onTextChange }) {
                             <dd>
                                 {rateText !== '' && validRate
                                     ? displayCost(millionTokens * rate)
-                                    : '단가 입력 후 표시'}
+                                    : '요금을 입력하면 표시돼요'}
                             </dd>
                         </div>
                     </dl>
                     <details className="pl-rate-details">
-                        <summary>계산 방식과 예시 단가</summary>
+                        <summary>모델별 예상 비용과 계산 방법 보기</summary>
                         <p className="pl-note">
-                            글자 수 × 0.7과 단어 수 × 0.3을 더해 올림합니다. 실제 토큰 수는 모델에 따라 달라집니다.
+                            글자 수 × 0.7과 단어 수 × 0.3을 더해 올림합니다. 실제 토큰 수는 모델에 따라 달라져요.
                         </p>
                         <p className="pl-note">
                             단가 확인일 <time dateTime="2026-11-27">2026년 11월 27일</time> · 입력 토큰 100만 개당 기본 요금
@@ -108,7 +108,7 @@ function TokenCalculatorPage({ text, onTextChange }) {
                                 );
                             })}
                         </dl>
-                        <p className="pl-note">기본 입력 요금으로 추정한 금액입니다. 출력 비용은 별도입니다.</p>
+                        <p className="pl-note">AI에 문장을 보내는 비용만 계산해요. AI가 답변을 만드는 비용은 별도예요.</p>
                     </details>
                 </Panel>
             </div>

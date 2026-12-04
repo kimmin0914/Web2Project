@@ -23,7 +23,7 @@ const questions = [
     ['프롬프트 엔지니어링은 개발자만 배울 수 있나요?', '코딩 지식 없이도 요청의 목적, 대상, 형식을 정하는 연습부터 시작할 수 있습니다.'],
     ['모델마다 프롬프트가 달라야 하나요?', '구체적으로 요청하는 원칙은 같습니다. 실제 답변을 확인하며 예시나 형식을 조정할 수 있습니다.'],
     ['Few-Shot은 언제 사용하나요?', '분류 기준, 말투, 출력 구조처럼 텍스트 설명만으로 전달하기 어려운 패턴이 있을 때 예시를 붙입니다.'],
-    ['Chain-of-Thought는 항상 필요한가요?', '검토할 중간 단계가 있는 문제에 풀이를 요청할 수 있습니다. 단순한 작업에는 직접적인 요청으로 충분할 때도 있습니다.'],
+    ['복잡한 작업은 어떻게 나누나요?', '먼저 목차를 요청하고 결과를 확인한 다음, 확정한 목차를 넘겨 본문을 요청해 보세요. 간단한 작업은 한 번의 명확한 지시로 시작할 수 있습니다.'],
     ['프롬프트가 길수록 결과가 좋나요?', '독자와 목표, 결과물에 필요한 조건을 명확하게 적는 것이 중요합니다.'],
     ['시스템 프롬프트와 사용자 프롬프트는 어떻게 다른가요?', '시스템 프롬프트는 전체 역할과 지침을, 사용자 프롬프트는 지금 답할 작업을 담습니다.'],
 ];
@@ -114,8 +114,8 @@ const readingSections = [
     { id: 'applications', title: '활용 사례' },
     { id: 'faq', title: '자주 묻는 질문' },
     { id: 'tips', title: '자주 하는 실수' },
-    { id: 'models', title: '모델 비교' },
-    { id: 'gallery', title: '이미지 프롬프트' },
+    { id: 'models', title: 'AI 모델 알아보기' },
+    { id: 'gallery', title: '이미지 생성 예시' },
 ];
 
 function LibraryExtras() {
@@ -140,7 +140,7 @@ function LibraryExtras() {
             </section>
 
             <section className="pl-home-section" id="models" hidden={active !== 'models'}>
-                <h2>AI 모델 비교</h2>
+                <h2>AI 모델과 활용 방법</h2>
                 <p className="pl-note"><time dateTime="2026-11-25">2026년 11월 25일</time> 기준 · 모델 이름에서 공식 문서를 열 수 있어요.</p>
                 <div className="pl-model-table" tabIndex={0} aria-label="AI 모델 비교 표">
                     <table>
@@ -165,7 +165,7 @@ function LibraryExtras() {
             <ExplanationGrid id="tips" title="자주 하는 실수" entries={tips} hidden={active !== 'tips'} />
 
             <section className="pl-home-section" id="gallery" hidden={active !== 'gallery'}>
-                <h2>이미지 프롬프트 예시</h2>
+                <h2>이미지 생성 예시</h2>
                 <p className="pl-note">카드의 문장을 바탕으로 만든 AI 생성 예시입니다. 같은 문장으로도 결과는 달라질 수 있어요.</p>
                 <div className="pl-gallery">
                     {imagePrompts.map(({ title, prompt, image, alt }) => (
