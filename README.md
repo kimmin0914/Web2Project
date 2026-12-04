@@ -1,3 +1,11 @@
+# Prompt Lab 기말과제
+
+**[Prompt Lab 바로 열기](https://kimmin0914.github.io/Web2Project/)** · [설치와 Gemini API 키 설정](./PromptLab/README.md)
+
+웹에서 기법 검색, 프롬프트 작성, 보관함, 토큰 계산기를 체험할 수 있습니다. Gemini 작성, 검토, 자동 분류, AI 답변 비교는 로컬에서 `npm start`로 실행합니다.
+
+---
+
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).

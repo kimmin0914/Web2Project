@@ -1,6 +1,10 @@
 import promptCategories from './promptCategories.json';
 
 async function requestGemini(path, input, signal) {
+    if (process.env.REACT_APP_GITHUB_PAGES === 'true') {
+        throw new Error('Gemini 기능은 로컬에서 npm start로 실행한 뒤 사용할 수 있어요. GitHub README에 실행 방법이 있어요.');
+    }
+
     let response;
     try {
         response = await fetch(path, {
